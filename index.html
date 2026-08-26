@@ -1,0 +1,2662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#050806">
+<title>MineList — Minecraft Server Discovery</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+:root{
+    --green:#55f27d;
+    --green2:#25c95a;
+    --bg:#050806;
+    --panel:#0b120e;
+    --panel2:#101a14;
+    --text:#f4fff6;
+    --muted:#84918a;
+    --line:rgba(255,255,255,.09);
+    --red:#ff5964;
+    --yellow:#f4d95b;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    color:var(--text);
+    background:
+    radial-gradient(circle at 10% 0%,rgba(43,190,82,.14),transparent 30%),
+    radial-gradient(circle at 90% 15%,rgba(35,120,255,.08),transparent 25%),
+    radial-gradient(circle at 50% 100%,rgba(50,220,100,.08),transparent 30%),
+    var(--bg);
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+body:before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:.22;
+    background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+    background-size:45px 45px;
+    mask-image:linear-gradient(to bottom,#000,transparent);
+}
+
+button,input,textarea,select{
+    font:inherit;
+}
+
+button{
+    cursor:pointer;
+}
+
+::-webkit-scrollbar{
+    width:7px;
+}
+
+::-webkit-scrollbar-track{
+    background:#060907;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#26382c;
+    border-radius:20px;
+}
+
+
+/* =========================
+   NAVBAR
+========================= */
+
+.nav{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:rgba(5,8,6,.78);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--line);
+}
+
+.navInner{
+    max-width:1350px;
+    margin:auto;
+    padding:14px 22px;
+    display:flex;
+    align-items:center;
+    gap:25px;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:1000;
+    font-size:23px;
+    white-space:nowrap;
+}
+
+.brandIcon{
+    width:39px;
+    height:39px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    background:linear-gradient(145deg,#72ff96,#1c9e45);
+    box-shadow:0 0 25px rgba(65,235,112,.25);
+}
+
+.brand span{
+    color:var(--green);
+}
+
+.navLinks{
+    display:flex;
+    gap:4px;
+    flex:1;
+    justify-content:center;
+}
+
+.navLinks button{
+    border:0;
+    background:transparent;
+    color:#aab5ad;
+    padding:10px 13px;
+    border-radius:10px;
+    transition:.2s;
+}
+
+.navLinks button:hover,
+.navLinks button.active{
+    background:#142018;
+    color:#62f486;
+}
+
+.login{
+    border:1px solid rgba(84,242,125,.35);
+    background:#132118;
+    color:var(--green);
+    padding:10px 17px;
+    border-radius:11px;
+    font-weight:800;
+}
+
+
+/* =========================
+   HERO
+========================= */
+
+.hero{
+    max-width:1250px;
+    margin:55px auto 30px;
+    padding:0 22px;
+    text-align:center;
+}
+
+.badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(80,242,124,.08);
+    border:1px solid rgba(80,242,124,.2);
+    color:#72f793;
+    padding:8px 13px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:800;
+}
+
+.hero h1{
+    margin:20px auto 14px;
+    max-width:900px;
+    font-size:clamp(42px,7vw,78px);
+    line-height:.98;
+    letter-spacing:-3px;
+    font-weight:1000;
+}
+
+.hero h1 span{
+    color:var(--green);
+    text-shadow:0 0 40px rgba(85,242,125,.15);
+}
+
+.hero p{
+    color:var(--muted);
+    max-width:650px;
+    margin:auto;
+    line-height:1.7;
+}
+
+.searchBox{
+    max-width:760px;
+    margin:30px auto 0;
+    padding:7px;
+    display:flex;
+    gap:5px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.045);
+    border-radius:17px;
+    box-shadow:0 20px 70px rgba(0,0,0,.25);
+}
+
+.searchBox input{
+    flex:1;
+    min-width:0;
+    border:0;
+    outline:0;
+    color:white;
+    background:transparent;
+    padding:13px 15px;
+}
+
+.searchBox button{
+    border:0;
+    background:var(--green);
+    color:#061009;
+    border-radius:11px;
+    padding:0 21px;
+    font-weight:900;
+}
+
+
+/* =========================
+   STATS
+========================= */
+
+.stats{
+    max-width:1000px;
+    margin:25px auto 45px;
+    padding:0 22px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:13px;
+}
+
+.stat{
+    padding:18px;
+    text-align:center;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:rgba(255,255,255,.035);
+}
+
+.stat strong{
+    display:block;
+    color:var(--green);
+    font-size:25px;
+    margin-bottom:4px;
+}
+
+.stat small{
+    color:#758179;
+}
+
+
+/* =========================
+   MAIN
+========================= */
+
+.main{
+    max-width:1250px;
+    margin:auto;
+    padding:0 22px 70px;
+}
+
+.topLine{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:17px;
+}
+
+.topLine h2{
+    font-size:27px;
+}
+
+.addBtn{
+    border:1px solid rgba(85,242,125,.25);
+    background:linear-gradient(145deg,#16301f,#0d1a12);
+    color:#6cf58c;
+    padding:11px 16px;
+    border-radius:12px;
+    font-weight:900;
+}
+
+.tabs{
+    display:flex;
+    gap:8px;
+    overflow:auto;
+    padding-bottom:15px;
+}
+
+.tab{
+    white-space:nowrap;
+    padding:10px 15px;
+    border:1px solid var(--line);
+    background:#0c130f;
+    color:#94a098;
+    border-radius:10px;
+}
+
+.tab.active{
+    color:#061009;
+    background:var(--green);
+    border-color:var(--green);
+    font-weight:900;
+}
+
+
+/* =========================
+   SERVER GRID
+========================= */
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+}
+
+.card{
+    position:relative;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:20px;
+    background:
+    linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.018));
+    box-shadow:
+    0 18px 50px rgba(0,0,0,.3),
+    inset 0 1px rgba(255,255,255,.06);
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-7px);
+    border-color:rgba(85,242,125,.32);
+    box-shadow:
+    0 25px 60px rgba(0,0,0,.45),
+    0 0 30px rgba(85,242,125,.05);
+}
+
+.card:before{
+    content:"";
+    position:absolute;
+    width:170px;
+    height:170px;
+    right:-80px;
+    top:-80px;
+    border-radius:50%;
+    background:var(--green);
+    opacity:.05;
+    filter:blur(35px);
+}
+
+.featured{
+    position:absolute;
+    top:15px;
+    right:15px;
+    font-size:10px;
+    font-weight:1000;
+    color:#10150f;
+    background:var(--yellow);
+    padding:6px 8px;
+    border-radius:7px;
+}
+
+.cardHead{
+    display:flex;
+    gap:14px;
+    align-items:center;
+}
+
+.serverLogo{
+    width:70px;
+    height:70px;
+    border-radius:17px;
+    overflow:hidden;
+    flex-shrink:0;
+    display:grid;
+    place-items:center;
+    font-size:32px;
+    background:linear-gradient(145deg,#1b2b20,#0a100c);
+    border:1px solid rgba(255,255,255,.1);
+}
+
+.serverLogo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.serverName{
+    font-size:20px;
+    font-weight:1000;
+    margin-bottom:5px;
+}
+
+.verified{
+    color:#65ed84;
+    font-size:12px;
+}
+
+.online{
+    color:#55ef7d;
+    font-size:12px;
+    margin-top:4px;
+}
+
+.offline{
+    color:#ff6972;
+}
+
+.info{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:18px 0 13px;
+}
+
+.tag{
+    padding:6px 8px;
+    border-radius:8px;
+    background:rgba(255,255,255,.055);
+    color:#aab5ae;
+    font-size:11px;
+    border:1px solid rgba(255,255,255,.045);
+}
+
+.ipBox{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:#060a07;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:11px;
+    padding:10px;
+}
+
+.ip{
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:#dce7df;
+    font-family:monospace;
+    font-size:13px;
+}
+
+.copyMini{
+    border:0;
+    background:#1a2c20;
+    color:#69ef89;
+    border-radius:8px;
+    padding:7px 9px;
+    font-size:11px;
+    font-weight:900;
+}
+
+.cardBottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:14px;
+    color:#758178;
+    font-size:12px;
+}
+
+.viewBtn{
+    border:0;
+    background:transparent;
+    color:#62ed83;
+    font-weight:900;
+}
+
+
+/* =========================
+   EMPTY
+========================= */
+
+.empty{
+    grid-column:1/-1;
+    text-align:center;
+    padding:70px 20px;
+    border:1px dashed #27352c;
+    border-radius:20px;
+    color:#77837b;
+}
+
+
+/* =========================
+   MODAL
+========================= */
+
+.modal{
+    position:fixed;
+    inset:0;
+    z-index:500;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:rgba(0,0,0,.72);
+    backdrop-filter:blur(14px);
+}
+
+.modal.show{
+    display:flex;
+}
+
+.modalBox{
+    width:min(550px,100%);
+    max-height:90vh;
+    overflow:auto;
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:24px;
+    padding:25px;
+    background:#0c130f;
+    box-shadow:0 40px 100px rgba(0,0,0,.7);
+}
+
+.modalTop{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.modalTop h2{
+    font-size:23px;
+}
+
+.close{
+    width:34px;
+    height:34px;
+    border:0;
+    border-radius:50%;
+    background:#1a231e;
+    color:#dbe5de;
+    font-size:20px;
+}
+
+.form{
+    display:grid;
+    gap:12px;
+}
+
+.form label{
+    color:#9ba79f;
+    font-size:12px;
+    font-weight:800;
+}
+
+.form input,
+.form textarea,
+.form select{
+    width:100%;
+    background:#060a07;
+    color:white;
+    border:1px solid #263229;
+    outline:0;
+    border-radius:11px;
+    padding:13px;
+}
+
+.form input:focus,
+.form textarea:focus,
+.form select:focus{
+    border-color:#4de975;
+}
+
+.form textarea{
+    height:95px;
+    resize:none;
+}
+
+.form button.submit{
+    border:0;
+    background:var(--green);
+    color:#061009;
+    padding:13px;
+    border-radius:11px;
+    font-weight:1000;
+}
+
+.note{
+    color:#68746d;
+    font-size:11px;
+    line-height:1.5;
+}
+
+
+/* =========================
+   IMAGE UPLOAD
+========================= */
+
+.uploadArea{
+    border:1px dashed #34503c;
+    border-radius:16px;
+    padding:18px;
+    text-align:center;
+    background:rgba(85,242,125,.025);
+    transition:.2s;
+}
+
+.uploadArea:hover{
+    border-color:var(--green);
+    background:rgba(85,242,125,.05);
+}
+
+.uploadIcon{
+    width:65px;
+    height:65px;
+    margin:0 auto 10px;
+    border-radius:16px;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    background:#111a14;
+    border:1px solid rgba(255,255,255,.08);
+    font-size:30px;
+}
+
+.uploadIcon img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.uploadLabel{
+    display:inline-block;
+    margin-top:8px;
+    background:#18301f;
+    color:#6cf58c;
+    border:1px solid #315e3d;
+    padding:9px 14px;
+    border-radius:10px;
+    font-weight:900;
+    font-size:12px;
+    cursor:pointer;
+}
+
+#logoFile{
+    display:none;
+}
+
+
+/* =========================
+   DETAIL
+========================= */
+
+.detailLogo{
+    width:95px;
+    height:95px;
+    border-radius:22px;
+    overflow:hidden;
+    margin:auto auto 15px;
+    background:#101b14;
+    display:grid;
+    place-items:center;
+    font-size:45px;
+}
+
+.detailLogo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.detailCenter{
+    text-align:center;
+}
+
+.detailIP{
+    margin:18px 0;
+    padding:14px;
+    border-radius:11px;
+    background:#050906;
+    font-family:monospace;
+    color:#65ed86;
+}
+
+.detailButtons{
+    display:flex;
+    gap:8px;
+}
+
+.detailButtons button{
+    flex:1;
+    border:0;
+    padding:12px;
+    border-radius:10px;
+    font-weight:900;
+}
+
+.detailCopy{
+    background:var(--green);
+    color:#061009;
+}
+
+.detailClose{
+    background:#1b241f;
+    color:white;
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+footer{
+    border-top:1px solid var(--line);
+    padding:30px 20px;
+    text-align:center;
+    color:#667169;
+    font-size:12px;
+    line-height:1.7;
+}
+
+
+/* =========================
+   TOAST
+========================= */
+
+.toast{
+    position:fixed;
+    left:50%;
+    bottom:25px;
+    transform:translate(-50%,30px);
+    opacity:0;
+    z-index:1000;
+    background:#dfffe7;
+    color:#061009;
+    padding:12px 18px;
+    border-radius:12px;
+    font-weight:900;
+    box-shadow:0 15px 40px rgba(0,0,0,.4);
+    transition:.3s;
+    pointer-events:none;
+}
+
+.toast.show{
+    opacity:1;
+    transform:translate(-50%,0);
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width:1000px){
+
+    .grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .navLinks{
+        display:none;
+    }
+}
+
+@media(max-width:650px){
+
+    .navInner{
+        padding:12px 15px;
+    }
+
+    .hero{
+        margin-top:35px;
+    }
+
+    .hero h1{
+        letter-spacing:-2px;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .grid{
+        grid-template-columns:1fr;
+    }
+
+    .main{
+        padding-left:15px;
+        padding-right:15px;
+    }
+
+    .stats{
+        padding:0 15px;
+    }
+
+    .hero{
+        padding:0 15px;
+    }
+
+    .topLine{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .addBtn{
+        width:100%;
+    }
+
+    .searchBox button{
+        padding:0 14px;
+    }
+}
+</style>
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     NAVIGATION
+========================= -->
+
+<nav class="nav">
+
+<div class="navInner">
+
+<div class="brand">
+
+<div class="brandIcon">⛏️</div>
+
+Mine<span>List</span>
+
+</div>
+
+
+<div class="navLinks">
+
+<button class="active"
+onclick="setCategory('All',this)">
+All
+</button>
+
+<button onclick="setCategory('Paper',this)">
+Paper
+</button>
+
+<button onclick="setCategory('Vanilla',this)">
+Vanilla
+</button>
+
+<button onclick="setCategory('Spigot',this)">
+Spigot
+</button>
+
+<button onclick="setCategory('Fabric',this)">
+Fabric
+</button>
+
+<button onclick="setCategory('Forge',this)">
+Forge
+</button>
+
+</div>
+
+
+<button
+class="login"
+id="loginBtn"
+onclick="handleAccount()">
+
+🔐 Login
+
+</button>
+
+</div>
+
+</nav>
+
+
+
+<!-- =========================
+     HERO
+========================= -->
+
+<section class="hero">
+
+<div class="badge">
+🟢 Discover Minecraft Servers
+</div>
+
+
+<h1>
+
+Find Your Next<br>
+
+<span>Minecraft Adventure</span>
+
+</h1>
+
+
+<p>
+
+Discover Minecraft SMPs, Survival,
+Lifesteal and community servers.
+Copy the IP and start playing.
+
+</p>
+
+
+<div class="searchBox">
+
+<input
+id="search"
+oninput="render()"
+placeholder="🔎 Search server name or IP..."
+>
+
+<button onclick="render()">
+Search
+</button>
+
+</div>
+
+</section>
+
+
+
+<!-- =========================
+     STATS
+========================= -->
+
+<section class="stats">
+
+<div class="stat">
+
+<strong id="serverTotal">
+0
+</strong>
+
+<small>
+Servers Listed
+</small>
+
+</div>
+
+
+<div class="stat">
+
+<strong>
+24/7
+</strong>
+
+<small>
+Server Discovery
+</small>
+
+</div>
+
+
+<div class="stat">
+
+<strong>
+Java + Bedrock
+</strong>
+
+<small>
+Supported Networks
+</small>
+
+</div>
+
+</section>
+
+
+
+<!-- =========================
+     MAIN
+========================= -->
+
+<main class="main">
+
+
+<div class="topLine">
+
+<h2>
+🌍 Explore Servers
+</h2>
+
+
+<button
+class="addBtn"
+onclick="openAdd()">
+
+＋ Add Your Server
+
+</button>
+
+</div>
+
+
+
+<div class="tabs">
+
+<button
+class="tab active"
+onclick="setCategory('All',this)">
+All Servers
+</button>
+
+
+<button
+class="tab"
+onclick="setCategory('Paper',this)">
+Paper
+</button>
+
+
+<button
+class="tab"
+onclick="setCategory('Vanilla',this)">
+Vanilla
+</button>
+
+
+<button
+class="tab"
+onclick="setCategory('Spigot',this)">
+Spigot
+</button>
+
+
+<button
+class="tab"
+onclick="setCategory('Fabric',this)">
+Fabric
+</button>
+
+
+<button
+class="tab"
+onclick="setCategory('Forge',this)">
+Forge
+</button>
+
+</div>
+
+
+<div
+class="grid"
+id="grid">
+</div>
+
+
+</main>
+
+
+
+<!-- =========================
+     FOOTER
+========================= -->
+
+<footer>
+
+⛏️ <b>MineList</b>
+— Minecraft Server Discovery Platform
+
+<br>
+
+Server information may change.
+Always verify information with the server's official community.
+
+<br><br>
+
+Not affiliated with Mojang Studios or Microsoft.
+
+</footer>
+
+
+
+<!-- TOAST -->
+
+<div
+class="toast"
+id="toast">
+Copied!
+</div>
+
+
+
+<!-- =========================
+     LOGIN MODAL
+========================= -->
+
+<div
+class="modal"
+id="loginModal">
+
+<div class="modalBox">
+
+
+<div class="modalTop">
+
+<h2>
+🔐 Welcome Back
+</h2>
+
+<button
+class="close"
+onclick="closeModals()">
+×
+</button>
+
+</div>
+
+
+<form
+class="form"
+onsubmit="login(event)">
+
+
+<label>
+Username
+</label>
+
+<input
+id="loginUser"
+required
+placeholder="Your username"
+>
+
+
+<label>
+Email
+</label>
+
+<input
+type="email"
+required
+placeholder="you@example.com"
+>
+
+
+<label>
+Password
+</label>
+
+<input
+type="password"
+required
+placeholder="••••••••"
+>
+
+
+<button
+class="submit">
+
+Login
+
+</button>
+
+</form>
+
+
+<p
+class="note"
+style="margin-top:13px">
+
+Demo login for this single-file version.
+Your login state will be remembered on this device.
+
+</p>
+
+
+</div>
+
+</div>
+
+
+
+<!-- =========================
+     REGISTER MODAL
+========================= -->
+
+<div
+class="modal"
+id="registerModal">
+
+<div class="modalBox">
+
+
+<div class="modalTop">
+
+<h2>
+✨ Create Account
+</h2>
+
+<button
+class="close"
+onclick="closeModals()">
+×
+</button>
+
+</div>
+
+
+<form
+class="form"
+onsubmit="register(event)">
+
+
+<label>
+Username
+</label>
+
+<input
+id="registerUser"
+required
+placeholder="Choose username"
+>
+
+
+<label>
+Email
+</label>
+
+<input
+type="email"
+required
+placeholder="you@example.com"
+>
+
+
+<label>
+Password
+</label>
+
+<input
+type="password"
+required
+placeholder="Create password"
+>
+
+
+<button
+class="submit">
+
+Create Account
+
+</button>
+
+</form>
+
+
+</div>
+
+</div>
+
+
+
+<!-- =========================
+     ADD SERVER MODAL
+========================= -->
+
+<div
+class="modal"
+id="addModal">
+
+<div class="modalBox">
+
+
+<div class="modalTop">
+
+<h2>
+➕ Add Your Server
+</h2>
+
+<button
+class="close"
+onclick="closeModals()">
+×
+</button>
+
+</div>
+
+
+<form
+class="form"
+onsubmit="addServer(event)">
+
+
+<!-- IMAGE UPLOAD -->
+
+<label>
+Server Logo
+</label>
+
+
+<div class="uploadArea">
+
+
+<div
+class="uploadIcon"
+id="uploadPreview">
+
+🖼️
+
+</div>
+
+
+<div
+style="color:#89958e;font-size:12px">
+
+Upload your Minecraft server logo
+
+</div>
+
+
+<label
+class="uploadLabel"
+for="logoFile">
+
+📁 Choose Image
+
+</label>
+
+
+<input
+id="logoFile"
+type="file"
+accept="image/png,image/jpeg,image/webp"
+onchange="previewLogo(event)"
+>
+
+
+</div>
+
+
+
+<label>
+Server Name
+</label>
+
+<input
+id="newName"
+required
+placeholder="My Minecraft SMP"
+>
+
+
+<label>
+Server IP
+</label>
+
+<input
+id="newIP"
+required
+placeholder="play.example.com"
+>
+
+
+<label>
+Server Type
+</label>
+
+<select
+id="newType"
+required>
+
+<option value="">
+Select server type
+</option>
+
+<option>
+Paper
+</option>
+
+<option>
+Vanilla
+</option>
+
+<option>
+Spigot
+</option>
+
+<option>
+Fabric
+</option>
+
+<option>
+Forge
+</option>
+
+</select>
+
+
+<label>
+Description
+</label>
+
+<textarea
+id="newDesc"
+placeholder="Tell players about your server..."
+></textarea>
+
+
+<label>
+Discord Link
+</label>
+
+<input
+id="newDiscord"
+placeholder="https://discord.gg/..."
+>
+
+
+<label>
+Website Link
+</label>
+
+<input
+id="newWebsite"
+placeholder="https://example.com"
+>
+
+
+<p class="note">
+
+ℹ️ Version is not requested during server creation.
+You can add/manage version information later.
+
+</p>
+
+
+<button
+class="submit">
+
+🚀 Publish Server
+
+</button>
+
+
+</form>
+
+
+</div>
+
+</div>
+
+
+
+<!-- =========================
+     SERVER DETAIL MODAL
+========================= -->
+
+<div
+class="modal"
+id="detailModal">
+
+<div class="modalBox">
+
+
+<div class="modalTop">
+
+<h2>
+Server Details
+</h2>
+
+<button
+class="close"
+onclick="closeModals()">
+×
+</button>
+
+</div>
+
+
+<div id="detail"></div>
+
+
+</div>
+
+</div>
+
+
+
+<script>
+
+/* ==========================================
+   STORAGE KEYS
+========================================== */
+
+const SERVER_KEY =
+"minelist_servers_v3";
+
+const USER_KEY =
+"minelist_user_v3";
+
+
+/* ==========================================
+   DEFAULT REAL/PUBLIC SERVER DATA
+========================================== */
+
+const defaultServers = [
+
+{
+name:"AppleMC",
+ip:"applemc.pl",
+type:"Paper",
+version:"1.8 – 1.21.11",
+logo:"https://api.mcsrvstat.us/icon/applemc.pl",
+online:true,
+players:"Public listing",
+featured:true,
+description:
+"Popular Minecraft network with Survival, SkyBlock and SMP-style gameplay.",
+discord:"",
+website:"https://applemc.pl/",
+custom:true
+},
+
+{
+name:"FireMC",
+ip:"play.firemc.fun",
+type:"Paper",
+version:"Java / Bedrock",
+logo:"https://api.mcsrvstat.us/icon/play.firemc.fun",
+online:true,
+players:"Public listing",
+featured:true,
+description:
+"Popular Minecraft network known for Lifesteal gameplay.",
+discord:"",
+website:"https://store.firemc.fun/",
+custom:true
+},
+
+{
+name:"MCFleet",
+ip:"play.mcfleet.net",
+type:"Paper",
+version:"Multiple versions",
+logo:"https://api.mcsrvstat.us/icon/play.mcfleet.net",
+online:true,
+players:"Public listing",
+featured:true,
+description:
+"Minecraft community network.",
+discord:"",
+website:"",
+custom:true
+}
+
+];
+
+
+/* ==========================================
+   LOAD SAVED SERVERS
+========================================== */
+
+let savedServers = [];
+
+try{
+
+const stored =
+localStorage.getItem(SERVER_KEY);
+
+if(stored){
+
+savedServers =
+JSON.parse(stored);
+
+}
+
+}catch(error){
+
+savedServers=[];
+
+}
+
+
+let servers =
+savedServers.length
+? savedServers
+: defaultServers;
+
+
+/* ==========================================
+   SAVE SERVERS
+========================================== */
+
+function saveServers(){
+
+try{
+
+localStorage.setItem(
+SERVER_KEY,
+JSON.stringify(servers)
+);
+
+}catch(error){
+
+showToast(
+"⚠️ Storage full. Try a smaller logo."
+);
+
+}
+
+}
+
+
+/* ==========================================
+   USER
+========================================== */
+
+let loggedIn=false;
+let username="";
+
+
+try{
+
+const user =
+localStorage.getItem(USER_KEY);
+
+if(user){
+
+const data =
+JSON.parse(user);
+
+loggedIn=!!data.loggedIn;
+username=data.username || "";
+
+}
+
+}catch(error){}
+
+
+/* ==========================================
+   CATEGORY
+========================================== */
+
+let category="All";
+
+
+/* ==========================================
+   RENDER
+========================================== */
+
+function render(){
+
+const grid =
+document.getElementById("grid");
+
+const search =
+document.getElementById("search")
+.value
+.toLowerCase()
+.trim();
+
+
+const list =
+servers.filter(server=>{
+
+const cat =
+category==="All" ||
+server.type===category;
+
+const query =
+server.name
+.toLowerCase()
+.includes(search)
+||
+server.ip
+.toLowerCase()
+.includes(search);
+
+return cat && query;
+
+});
+
+
+document.getElementById(
+"serverTotal"
+).textContent=servers.length;
+
+
+if(!list.length){
+
+grid.innerHTML=`
+
+<div class="empty">
+
+<div style="font-size:35px">
+🔎
+</div>
+
+<br>
+
+<b>No servers found</b>
+
+<br>
+
+Try another search or category.
+
+</div>
+
+`;
+
+return;
+
+}
+
+
+grid.innerHTML =
+list.map(server=>{
+
+const index =
+servers.indexOf(server);
+
+
+let logo =
+server.logo || "⛏️";
+
+
+if(
+logo.startsWith("data:image") ||
+logo.startsWith("http")
+){
+
+logo=`
+
+<img
+src="${safe(logo)}"
+onerror="
+this.parentElement.innerHTML='⛏️'
+"
+>
+
+`;
+
+}
+
+
+return `
+
+<article class="card">
+
+
+${server.featured
+?
+`<div class="featured">
+🔥 FEATURED
+</div>`
+:""
+}
+
+
+<div class="cardHead">
+
+
+<div class="serverLogo">
+
+${logo}
+
+</div>
+
+
+<div>
+
+<div class="serverName">
+
+${safe(server.name)}
+
+${server.featured
+?
+`<span class="verified">✓</span>`
+:""}
+
+</div>
+
+
+<div
+class="${server.online
+?'online'
+:'online offline'}">
+
+${server.online
+?'● Online'
+:'● Offline'}
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+<div class="info">
+
+<span class="tag">
+⚙️ ${safe(server.type)}
+</span>
+
+<span class="tag">
+🎮 ${safe(server.version)}
+</span>
+
+<span class="tag">
+👥 ${safe(server.players)}
+</span>
+
+</div>
+
+
+<div class="ipBox">
+
+<div class="ip">
+
+${safe(server.ip)}
+
+</div>
+
+
+<button
+class="copyMini"
+onclick="copyIP('${escapeJS(server.ip)}')">
+
+COPY
+
+</button>
+
+
+</div>
+
+
+<div class="cardBottom">
+
+<span>
+🌐 Minecraft
+</span>
+
+
+<button
+class="viewBtn"
+onclick="viewServer(${index})">
+
+View Server →
+
+</button>
+
+
+</div>
+
+
+</article>
+
+`;
+
+}).join("");
+
+}
+
+
+/* ==========================================
+   CATEGORY
+========================================== */
+
+function setCategory(type,button){
+
+category=type;
+
+
+document
+.querySelectorAll(".tab")
+.forEach(btn=>{
+btn.classList.remove("active");
+});
+
+
+if(button){
+
+button.classList.add("active");
+
+}
+
+
+render();
+
+}
+
+
+/* ==========================================
+   COPY IP
+========================================== */
+
+function copyIP(ip){
+
+if(
+!ip ||
+ip==="Add your server"
+){
+
+showToast(
+"❌ No valid IP available"
+);
+
+return;
+
+}
+
+
+if(
+navigator.clipboard
+){
+
+navigator.clipboard
+.writeText(ip)
+.then(()=>{
+showToast(
+"✅ IP copied: "+ip
+);
+})
+.catch(()=>{
+fallbackCopy(ip);
+});
+
+}else{
+
+fallbackCopy(ip);
+
+}
+
+}
+
+
+function fallbackCopy(text){
+
+const area =
+document.createElement("textarea");
+
+area.value=text;
+
+document.body.appendChild(area);
+
+area.select();
+
+document.execCommand("copy");
+
+area.remove();
+
+showToast("✅ IP copied");
+
+}
+
+
+/* ==========================================
+   TOAST
+========================================== */
+
+let toastTimer;
+
+
+function showToast(message){
+
+const toast =
+document.getElementById("toast");
+
+toast.textContent=message;
+
+toast.classList.add("show");
+
+clearTimeout(toastTimer);
+
+toastTimer =
+setTimeout(()=>{
+
+toast.classList.remove("show");
+
+},2500);
+
+}
+
+
+/* ==========================================
+   ACCOUNT
+========================================== */
+
+function handleAccount(){
+
+if(loggedIn){
+
+logout();
+
+}else{
+
+openLogin();
+
+}
+
+}
+
+
+function openLogin(){
+
+closeModals();
+
+document
+.getElementById("loginModal")
+.classList.add("show");
+
+}
+
+
+function login(event){
+
+event.preventDefault();
+
+
+username =
+document
+.getElementById("loginUser")
+.value
+.trim();
+
+
+loggedIn=true;
+
+
+localStorage.setItem(
+USER_KEY,
+JSON.stringify({
+loggedIn:true,
+username:username
+})
+);
+
+
+updateAccountButton();
+
+closeModals();
+
+showToast(
+"✅ Welcome "+username+"!"
+);
+
+}
+
+
+function register(event){
+
+event.preventDefault();
+
+
+username =
+document
+.getElementById("registerUser")
+.value
+.trim();
+
+
+loggedIn=true;
+
+
+localStorage.setItem(
+USER_KEY,
+JSON.stringify({
+loggedIn:true,
+username:username
+})
+);
+
+
+updateAccountButton();
+
+closeModals();
+
+showToast(
+"🎉 Account created!"
+);
+
+}
+
+
+function logout(){
+
+loggedIn=false;
+username="";
+
+localStorage.removeItem(USER_KEY);
+
+updateAccountButton();
+
+showToast(
+"👋 Logged out"
+);
+
+}
+
+
+function updateAccountButton(){
+
+const btn =
+document.getElementById("loginBtn");
+
+
+if(loggedIn){
+
+btn.textContent =
+"👤 "+username;
+
+}else{
+
+btn.textContent =
+"🔐 Login";
+
+}
+
+}
+
+
+/* ==========================================
+   ADD SERVER
+========================================== */
+
+let selectedLogo="";
+
+
+function openAdd(){
+
+if(!loggedIn){
+
+showToast(
+"🔐 Login required to add a server"
+);
+
+openLogin();
+
+return;
+
+}
+
+
+closeModals();
+
+
+document
+.getElementById("addModal")
+.classList.add("show");
+
+}
+
+
+function addServer(event){
+
+event.preventDefault();
+
+
+if(!loggedIn){
+
+showToast(
+"🔐 Please login first"
+);
+
+return;
+
+}
+
+
+const name =
+document
+.getElementById("newName")
+.value
+.trim();
+
+
+const ip =
+document
+.getElementById("newIP")
+.value
+.trim();
+
+
+const type =
+document
+.getElementById("newType")
+.value;
+
+
+if(!name || !ip || !type){
+
+showToast(
+"⚠️ Please complete the required fields"
+);
+
+return;
+
+}
+
+
+const server={
+
+id:
+Date.now(),
+
+name:name,
+
+ip:ip,
+
+type:type,
+
+version:"Version pending",
+
+logo:
+selectedLogo || "⛏️",
+
+online:true,
+
+players:"New",
+
+featured:false,
+
+description:
+document
+.getElementById("newDesc")
+.value
+.trim(),
+
+discord:
+document
+.getElementById("newDiscord")
+.value
+.trim(),
+
+website:
+document
+.getElementById("newWebsite")
+.value
+.trim(),
+
+owner:username,
+
+custom:true
+
+};
+
+
+servers.unshift(server);
+
+
+/* SAVE PERMANENTLY */
+
+saveServers();
+
+
+/* RESET */
+
+event.target.reset();
+
+selectedLogo="";
+
+document
+.getElementById("uploadPreview")
+.innerHTML="🖼️";
+
+
+closeModals();
+
+render();
+
+showToast(
+"🚀 Server saved successfully!"
+);
+
+}
+
+
+/* ==========================================
+   IMAGE PREVIEW + COMPRESS
+========================================== */
+
+function previewLogo(event){
+
+const file =
+event.target.files[0];
+
+
+if(!file){
+
+return;
+
+}
+
+
+if(
+!file.type.startsWith("image/")
+){
+
+showToast(
+"❌ Please select an image"
+);
+
+return;
+
+}
+
+
+/*
+   Max original file check.
+   Large images are compressed automatically.
+*/
+
+if(
+file.size > 8 * 1024 * 1024
+){
+
+showToast(
+"⚠️ Image is too large. Choose one under 8MB."
+);
+
+event.target.value="";
+
+return;
+
+}
+
+
+const reader =
+new FileReader();
+
+
+reader.onload=function(e){
+
+const image =
+new Image();
+
+
+image.onload=function(){
+
+const max=500;
+
+let width=image.width;
+
+let height=image.height;
+
+
+if(width>max || height>max){
+
+if(width>height){
+
+height =
+Math.round(
+height * max / width
+);
+
+width=max;
+
+}else{
+
+width =
+Math.round(
+width * max / height
+);
+
+height=max;
+
+}
+
+}
+
+
+const canvas =
+document.createElement("canvas");
+
+canvas.width=width;
+canvas.height=height;
+
+
+const ctx =
+canvas.getContext("2d");
+
+
+ctx.drawImage(
+image,
+0,
+0,
+width,
+height
+);
+
+
+/*
+   Compress as JPEG.
+   This keeps localStorage usage lower.
+*/
+
+selectedLogo =
+canvas.toDataURL(
+"image/jpeg",
+0.75
+);
+
+
+document
+.getElementById("uploadPreview")
+.innerHTML=
+`
+<img src="${selectedLogo}">
+`;
+
+
+showToast(
+"🖼️ Logo selected"
+);
+
+};
+
+
+image.src=e.target.result;
+
+};
+
+
+reader.readAsDataURL(file);
+
+}
+
+
+/* ==========================================
+   VIEW SERVER
+========================================== */
+
+function viewServer(index){
+
+const server =
+servers[index];
+
+
+let logo =
+server.logo || "⛏️";
+
+
+if(
+logo.startsWith("http") ||
+logo.startsWith("data:image")
+){
+
+logo=`
+
+<img
+src="${safe(logo)}"
+onerror="
+this.parentElement.innerHTML='⛏️'
+">
+
+`;
+
+}
+
+
+document
+.getElementById("detail")
+.innerHTML=`
+
+<div class="detailCenter">
+
+
+<div class="detailLogo">
+
+${logo}
+
+</div>
+
+
+<h2>
+${safe(server.name)}
+</h2>
+
+
+<p
+style="
+color:${server.online
+?'#63ef84'
+:'#ff6972'};
+margin-top:6px;
+">
+
+${server.online
+?'● Online'
+:'● Offline'}
+
+</p>
+
+
+<div class="detailIP">
+
+${safe(server.ip)}
+
+</div>
+
+
+<div
+class="info"
+style="justify-content:center">
+
+<span class="tag">
+⚙️ ${safe(server.type)}
+</span>
+
+<span class="tag">
+🎮 ${safe(server.version)}
+</span>
+
+<span class="tag">
+👥 ${safe(server.players)}
+</span>
+
+</div>
+
+
+<p
+style="
+color:#87938c;
+line-height:1.6;
+margin:15px 0;
+">
+
+${safe(
+server.description ||
+"No description available."
+)}
+
+</p>
+
+
+<div class="detailButtons">
+
+<button
+class="detailCopy"
+onclick="
+copyIP('${escapeJS(server.ip)}')
+">
+
+📋 Copy IP
+
+</button>
+
+
+<button
+class="detailClose"
+onclick="closeModals()">
+
+Close
+
+</button>
+
+</div>
+
+
+</div>
+
+`;
+
+
+closeModals();
+
+
+document
+.getElementById("detailModal")
+.classList.add("show");
+
+}
+
+
+/* ==========================================
+   CLOSE MODALS
+========================================== */
+
+function closeModals(){
+
+document
+.querySelectorAll(".modal")
+.forEach(modal=>{
+modal.classList.remove("show");
+});
+
+}
+
+
+document
+.querySelectorAll(".modal")
+.forEach(modal=>{
+
+modal.addEventListener(
+"click",
+function(event){
+
+if(event.target===modal){
+
+closeModals();
+
+}
+
+});
+
+});
+
+
+/* ==========================================
+   SAFE HTML
+========================================== */
+
+function safe(value){
+
+return String(value ?? "")
+.replaceAll("&","&amp;")
+.replaceAll("<","&lt;")
+.replaceAll(">","&gt;")
+.replaceAll('"',"&quot;")
+.replaceAll("'","&#039;");
+
+}
+
+
+function escapeJS(value){
+
+return String(value ?? "")
+.replaceAll("\\","\\\\")
+.replaceAll("'","\\'")
+.replaceAll("\n"," ");
+
+}
+
+
+/* ==========================================
+   RESTORE LOGIN
+========================================== */
+
+updateAccountButton();
+
+
+/* ==========================================
+   START
+========================================== */
+
+render();
+
+</script>
+
+</body>
+</html>
